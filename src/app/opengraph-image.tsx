@@ -1,8 +1,9 @@
  
 import { ImageResponse } from "next/og";
 import { DATA } from "@/data/resume";
+import { getOgAvatarSrc, getOgFonts } from "@/lib/og";
 
-export const runtime = "edge";
+export const dynamic = "force-static";
 
 export const alt = DATA.name;
 export const size = {
@@ -10,23 +11,6 @@ export const size = {
     height: 630,
 };
 export const contentType = "image/png";
-
-const getFontData = async () => {
-    try {
-        const [cabinetGrotesk, clashDisplay] = await Promise.all([
-            fetch(
-                new URL("../../public/fonts/CabinetGrotesk-Medium.ttf", import.meta.url)
-            ).then((res) => res.arrayBuffer()),
-            fetch(
-                new URL("../../public/fonts/ClashDisplay-Semibold.ttf", import.meta.url)
-            ).then((res) => res.arrayBuffer()),
-        ]);
-        return { cabinetGrotesk, clashDisplay };
-    } catch (error) {
-        console.error("Failed to load fonts:", error);
-        return null;
-    }
-};
 
 const styles = {
     outerWrapper: {
@@ -107,10 +91,10 @@ const styles = {
 
 export default async function Image() {
     try {
-        const fontData = await getFontData();
-        const imageUrl = DATA.avatarUrl
-            ? new URL(DATA.avatarUrl, DATA.url).toString()
-            : undefined;
+        const [fontData, imageUrl] = await Promise.all([
+            getOgFonts(),
+            getOgAvatarSrc(DATA.avatarUrl, DATA.url),
+        ]);
 
         return new ImageResponse(
             (

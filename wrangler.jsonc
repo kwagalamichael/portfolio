@@ -1,0 +1,18 @@
+{
+  // Cloudflare Workers Static Assets configuration for the Next.js static export (`./out`)
+  "name": "portfolio",
+  "compatibility_date": "2026-12-18",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

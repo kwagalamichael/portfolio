@@ -3,8 +3,9 @@
 import { ImageResponse } from "next/og";
 import { allPosts } from "content-collections";
 import { DATA } from "@/data/resume";
+import { getOgAvatarSrc, getOgFonts } from "@/lib/og";
 
-export const runtime = "edge";
+export const dynamic = "force-static";
 
 export const alt = "Blog Post";
 export const size = {
@@ -13,28 +14,11 @@ export const size = {
 };
 export const contentType = "image/png";
 
-const getFontData = async () => {
-    try {
-        const [cabinetGrotesk, clashDisplay] = await Promise.all([
-            fetch(
-                new URL(
-                    "../../../../public/fonts/CabinetGrotesk-Medium.ttf",
-                    import.meta.url
-                )
-            ).then((res) => res.arrayBuffer()),
-            fetch(
-                new URL(
-                    "../../../../public/fonts/ClashDisplay-Semibold.ttf",
-                    import.meta.url
-                )
-            ).then((res) => res.arrayBuffer()),
-        ]);
-        return { cabinetGrotesk, clashDisplay };
-    } catch (error) {
-        console.error("Failed to load fonts:", error);
-        return null;
-    }
-};
+export async function generateStaticParams() {
+    return allPosts.map((post) => ({
+        slug: post._meta.path.replace(/\.mdx$/, ""),
+    }));
+}
 
 const styles = {
     outerWrapper: {
@@ -127,12 +111,12 @@ export default async function Image({
     params: Promise<{ slug: string }>;
 }) {
     try {
-        const fontData = await getFontData();
-        const { slug } = await params;
+        const [fontData, imageUrl, { slug }] = await Promise.all([
+            getOgFonts(),
+            getOgAvatarSrc(DATA.avatarUrl, DATA.url),
+            params,
+        ]);
         const post = allPosts.find((p) => p._meta.path.replace(/\.mdx$/, "") === slug);
-        const imageUrl = DATA.avatarUrl
-            ? new URL(DATA.avatarUrl, DATA.url).toString()
-            : undefined;
 
         if (!post) {
             return new ImageResponse(
